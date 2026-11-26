@@ -223,6 +223,9 @@ body.busy .btn-main{opacity:.6;pointer-events:none}
 .field>span{display:block;font-size:14.5px;font-weight:500;color:var(--ink-soft);margin-bottom:6px}
 .input{display:block;width:100%;height:50px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);padding:0 14px;font-size:17px}
 .input:focus{outline:none;border-color:var(--dusk-hi)}
+.datepick{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px}
+.datepick .hint{grid-column:1/-1;color:var(--ink-soft)}
+.datepick select{appearance:auto;padding:0 10px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:14px;border:2px solid var(--line);font-weight:600}
 .seg button[aria-pressed="true"]{border-color:var(--ink);background:var(--amber-soft)}
@@ -320,6 +323,7 @@ body.busy .btn-main{opacity:.6;pointer-events:none}
         var v = attrs[k];
         if (k === 'value') { el.value = v; continue; }
         if (k === 'checked') { el.checked = !!v; continue; }
+        if (k === 'selected') { el.selected = !!v; continue; }
         if (v === null || v === undefined || v === false) continue;
         if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
         else if (k === 'class') el.className = v;
@@ -1673,6 +1677,31 @@ body.busy .btn-main{opacity:.6;pointer-events:none}
     ]);
   }
 
+  // בחירת תאריך בסדר יום, חודש, שנה (שדה תאריך רגיל מציג סדר אמריקאי בטלפונים באנגלית)
+  function datePicker(m) {
+    var parts = m.date.split('-').map(Number);
+    var thisYear = toDate(S.today).getUTCFullYear();
+    function set(y, mo, d) {
+      var last = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+      d = Math.min(d, last);
+      var picked = y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2);
+      m.date = picked > S.today ? S.today : picked;
+      render();
+    }
+    function select(label, options, value, onPick) {
+      return h('select', { class: 'input', 'aria-label': label, onchange: function (e) { onPick(Number(e.target.value)); } },
+        options.map(function (o) { return h('option', { value: o[0], selected: o[0] === value }, o[1]); }));
+    }
+    var days = []; for (var d = 1; d <= 31; d++) days.push([d, String(d)]);
+    var months = MONTHS.map(function (name, i) { return [i + 1, name]; });
+    var years = []; for (var y = thisYear; y >= thisYear - 3; y--) years.push([y, String(y)]);
+    return h('div', { class: 'datepick' },
+      select('יום', days, parts[2], function (v) { set(parts[0], parts[1], v); }),
+      select('חודש', months, parts[1], function (v) { set(parts[0], v, parts[2]); }),
+      select('שנה', years, parts[0], function (v) { set(v, parts[1], parts[2]); }),
+      h('span', { class: 'hint' }, longDate(m.date)));
+  }
+
   function doneModal(m) {
     var rankIds = isRevealed() ? ranking().map(function (r) { return r.idea.id; }) : [];
     var ideas = liveIdeas().slice().sort(function (a, b) {
@@ -1680,11 +1709,7 @@ body.busy .btn-main{opacity:.6;pointer-events:none}
       return (ra < 0 ? 999 : ra) - (rb < 0 ? 999 : rb);
     });
     return sheet('מה עשינו?', [
-      h('label', { class: 'field' }, h('span', null, 'מתי'),
-        h('input', {
-          class: 'input', type: 'date', value: m.date, max: S.today,
-          onchange: function (e) { if (e.target.value) m.date = e.target.value; }
-        })),
+      h('div', { class: 'field' }, h('span', null, 'מתי'), datePicker(m)),
       h('div', { class: 'field' }, h('span', null, 'בוחרים אחד, או שניים לערב משולב'),
         h('div', { class: 'picks' }, ideas.map(function (i) {
           var on = m.ideaIds.indexOf(i.id) >= 0;
