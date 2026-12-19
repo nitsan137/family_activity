@@ -283,8 +283,8 @@ body.busy .btn-main{opacity:.6;pointer-events:none}
   // הדלת של הגיליון (Google Apps Script). כל הנתונים נשמרים בגיליון של המשפחה.
   // אם הכתובת הראשונה לא עונה כמו דלת, מנסים את השנייה.
   var API_URLS = [
-    'https://script.google.com/macros/s/AKfycbzgRypxjI5elrLrGLBUabVv9TuxU_ji41-jSzQmFyNMoE3Sv4UH2ytkNKMLIW9VJUdMMw/exec',
-    'https://script.google.com/macros/s/AKfycby5iU-zOV9UBh1NP5te_TEH7y5Q_ApMBBdq3lk1k0W8HErk3FIRmxJs4vyb_snjrqBi6w/exec'
+    'https://script.google.com/macros/s/AKfycby5iU-zOV9UBh1NP5te_TEH7y5Q_ApMBBdq3lk1k0W8HErk3FIRmxJs4vyb_snjrqBi6w/exec',
+    'https://script.google.com/macros/s/AKfycbzgRypxjI5elrLrGLBUabVv9TuxU_ji41-jSzQmFyNMoE3Sv4UH2ytkNKMLIW9VJUdMMw/exec'
   ];
   var QUERY = (function () { try { return new URLSearchParams(window.location.search); } catch (e) { return null; } })();
   function param(name) { return QUERY ? (QUERY.get(name) || '') : ''; }
